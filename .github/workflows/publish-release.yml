@@ -1,0 +1,64 @@
+name: Publish Release Assets
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload assets to
+        required: true
+      android_url:
+        description: URL of the new Android APK
+        required: true
+      carry_from:
+        description: Previous tag to carry iOS/Mac/Windows packages from
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packages
+        run: |
+          set -e
+          mkdir -p dist
+          curl -fL -o dist/ZaixianYingshi-android.apk "${{ inputs.android_url }}"
+          for f in zaixian-yingshi.ipa ZaixianYingshi-mac.zip ZaixianYingshi-win-x64.zip; do
+            curl -fL -o "dist/$f" "https://github.com/${{ github.repository }}/releases/download/${{ inputs.carry_from }}/$f"
+          done
+          ls -la dist
+          sha256sum dist/ZaixianYingshi-android.apk
+      - name: Generate latest.json
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, datetime
+          tag = os.environ["TAG"]
+          ver = tag.lstrip("v")
+          base = f"https://github.com/${{ github.repository }}/releases/download/{tag}/"
+          def info(name):
+              p = f"dist/{name}"
+              h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+              return {"url": base + name, "sha256": h, "size": os.path.getsize(p)}
+          now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+          data = {
+              "version": ver,
+              "build": int(now.strftime("%Y%m%d%H%M")),
+              "date": now.strftime("%Y-%m-%d"),
+              "notes": "安卓 12.52：接入解析接口（parses），会员站链接先走解析线路解直链，解不出来再嗅探；iOS/Mac/Windows 沿用上一版包。",
+              "assets": {
+                  "ios": info("zaixian-yingshi.ipa"),
+                  "mac": info("ZaixianYingshi-mac.zip"),
+                  "android": info("ZaixianYingshi-android.apk"),
+                  "windows": info("ZaixianYingshi-win-x64.zip"),
+              },
+          }
+          json.dump(data, open("dist/latest.json", "w"), ensure_ascii=False, indent=2)
+          print(json.dumps(data, ensure_ascii=False))
+          PY
+      - name: Upload assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ inputs.tag }}" dist/ZaixianYingshi-android.apk dist/zaixian-yingshi.ipa dist/ZaixianYingshi-mac.zip dist/ZaixianYingshi-win-x64.zip dist/latest.json --clobber --repo "${{ github.repository }}"
+          gh release edit "${{ inputs.tag }}" --draft=false --latest --repo "${{ github.repository }}"
