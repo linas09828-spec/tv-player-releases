@@ -6,10 +6,10 @@
 
 | 平台 | 文件 | 安装方法 |
 |---|---|---|
-| iOS / iPadOS（iOS 16+） | [zaixian-yingshi.ipa](https://github.com/linas09828-spec/tv-player-releases/releases/latest/download/zaixian-yingshi.ipa) | 未签名，用 TrollStore / Sideloadly / 爱思助手自签安装 |
-| macOS（12+，含 2014 款 Intel） | [ZaixianYingshi-mac.zip](https://github.com/linas09828-spec/tv-player-releases/releases/latest/download/ZaixianYingshi-mac.zip) | 解压，把“在线影视.app”拖进“应用程序”，第一次右键→打开 |
-| Android / Android TV | [ZaixianYingshi-android.apk](https://github.com/linas09828-spec/tv-player-releases/releases/latest/download/ZaixianYingshi-android.apk) | 直接安装，正式签名可覆盖升级 |
-| Windows 10/11 x64 | [ZaixianYingshi-win-x64.zip](https://github.com/linas09828-spec/tv-player-releases/releases/latest/download/ZaixianYingshi-win-x64.zip) | 解压运行 ZaixianYingshi.exe（需 .NET 8 桌面运行时） |
+| iOS / iPadOS（iOS 16+） | [zaixian-yingshi.ipa](https://dl.tizheng.kdns.fr/zaixian-yingshi.ipa) | 未签名，用 TrollStore / Sideloadly / 爱思助手自签安装 |
+| macOS（12+，含 2014 款 Intel） | [ZaixianYingshi-mac.zip](https://dl.tizheng.kdns.fr/ZaixianYingshi-mac.zip) | 解压，把“在线影视.app”拖进“应用程序”，第一次右键→打开 |
+| Android / Android TV | [ZaixianYingshi-android.apk](https://dl.tizheng.kdns.fr/ZaixianYingshi-android.apk) | 直接安装，正式签名可覆盖升级 |
+| Windows 10/11 x64 | [ZaixianYingshi-win-x64.zip](https://dl.tizheng.kdns.fr/ZaixianYingshi-win-x64.zip) | 解压运行 ZaixianYingshi.exe（需 .NET 8 桌面运行时） |
 
 ## App 内更新
 
