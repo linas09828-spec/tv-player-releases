@@ -11,6 +11,22 @@ on:
       carry_from:
         description: Previous tag to carry iOS/Mac/Windows packages from
         required: true
+      ios_url:
+        description: URL of new iOS IPA (empty = carry)
+        required: false
+        default: ''
+      mac_url:
+        description: URL of new Mac zip (empty = carry)
+        required: false
+        default: ''
+      win_url:
+        description: URL of new Windows zip (empty = carry)
+        required: false
+        default: ''
+      notes:
+        description: Release notes for latest.json
+        required: false
+        default: '' 
 permissions:
   contents: write
 jobs:
@@ -22,14 +38,16 @@ jobs:
           set -e
           mkdir -p dist
           curl -fL -o dist/ZaixianYingshi-android.apk "${{ inputs.android_url }}"
-          for f in zaixian-yingshi.ipa ZaixianYingshi-mac.zip ZaixianYingshi-win-x64.zip; do
-            curl -fL -o "dist/$f" "https://github.com/${{ github.repository }}/releases/download/${{ inputs.carry_from }}/$f"
-          done
+          dl() { if [ -n "$2" ]; then curl -fL -o "dist/$1" "$2"; else curl -fL -o "dist/$1" "https://github.com/${{ github.repository }}/releases/download/${{ inputs.carry_from }}/$1"; fi; }
+          dl zaixian-yingshi.ipa "${{ inputs.ios_url }}"
+          dl ZaixianYingshi-mac.zip "${{ inputs.mac_url }}"
+          dl ZaixianYingshi-win-x64.zip "${{ inputs.win_url }}"
           ls -la dist
           sha256sum dist/ZaixianYingshi-android.apk
       - name: Generate latest.json
         env:
           TAG: ${{ inputs.tag }}
+          NOTES: ${{ inputs.notes }}
         run: |
           python3 - <<'PY'
           import hashlib, json, os, datetime
@@ -45,7 +63,7 @@ jobs:
               "version": ver,
               "build": int(now.strftime("%Y%m%d%H%M")),
               "date": now.strftime("%Y-%m-%d"),
-              "notes": "安卓 12.52：接入解析接口（parses），会员站链接先走解析线路解直链，解不出来再嗅探；iOS/Mac/Windows 沿用上一版包。",
+              "notes": os.environ.get("NOTES") or "更新",
               "assets": {
                   "ios": info("zaixian-yingshi.ipa"),
                   "mac": info("ZaixianYingshi-mac.zip"),
